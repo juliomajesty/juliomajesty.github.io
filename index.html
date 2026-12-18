@@ -663,20 +663,37 @@
     return page;
   }
 
+  
+  // Tabs with clean URL paths (no hash)
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
+
     const href = a.getAttribute('href');
-    if (href === '#') { e.preventDefault(); return; }          // placeholder links do nothing
+    if (href === '#') {
+      e.preventDefault();
+      return;
+    }
+
     const page = href.slice(1);
     if (!TITLES[page]) return;
+
     e.preventDefault();
     showPage(page, true);
-    try { history.pushState({ page: page }, '', '#' + page); } catch (err) {}   // lets the back button work
+
+    const path = page === 'home' ? '/' : '/' + page;
+    history.pushState({ page: page }, '', path);
   });
-  window.addEventListener('popstate', () => showPage(location.hash.replace('#', ''), false));
-  window.addEventListener('hashchange', () => showPage(location.hash.replace('#', ''), false));
-  showPage(location.hash.replace('#', ''), false);
+
+  // Browser back and forward
+  window.addEventListener('popstate', () => {
+    const page = location.pathname.replace(/^\/|\/$/g, '') || 'home';
+    showPage(TITLES[page] ? page : 'home', false);
+  });
+
+  // Open the correct tab based on URL
+  const initialPage = location.pathname.replace(/^\/|\/$/g, '') || 'home';
+  showPage(TITLES[initialPage] ? initialPage : 'home', false);
 })();
 </script>
 </body>
